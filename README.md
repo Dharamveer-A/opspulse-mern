@@ -155,7 +155,7 @@ npm test
 
 ![OpsPulse Incidents Dashboard](./docs/screenshots/dashboard-incidents.png)
 
-> *Capture additional screenshots (Services Inventory & Incident Timeline Drawer) or a live hosted URL once deployed.*
+*Live deployment:* https://opspulse-mern.onrender.com
 
 ---
 
@@ -185,30 +185,34 @@ OpsPulse includes [`render.yaml`](./render.yaml) and [`client/vercel.json`](./cl
 
 ## AI Development Experience (Code0)
 
-During development, the **Code0 (CodeZero) VS Code Extension** (`frigga.code0`) was used inside VS Code alongside manual verification.
+During development and verification, the **Code0 (CodeZero) VS Code Extension** (`frigga.code0` v2.3.2, running on `OpenRouter - Auto (free)` inside VS Code `1.150.0`) was used across `opspulse-mern`:
 
-> **[TODO before final push]:** Complete 3–5 real Code0 interactions in VS Code on this repository (using `CodeZero: Chat`, `CodeZero: Graph`, `CodeZero: Functions`, or `CodeZero: Git Tree`) and replace the template notes below with your exact verified observations.
+1. **Cross-File Validation & Error-Handling Trace (`CodeZero: Chat`)**
+   - *Task:* Verified how `POST /api/incidents` validates input, handles nonexistent `service` references, and formats API errors.
+   - *How Code0 helped:* Traced the flow from Zod format validation (`z.string().trim().regex(objectIdRegex)`), to `Service.findById(req.body.service)` in `server/src/controllers/incidentController.js`, through `AppError('Referenced service not found', 404)` and `server/src/middleware/errorHandler.js`.
+   - *Independent verification:* Checked `incidentController.js` line 38 and confirmed Supertest passes `404` and `{ success: false, error: { message: 'Referenced service not found' } }` in `server/tests/api.test.js`.
+   - *Outcome:* Confirmed consistent 400 vs. 404 error behavior end-to-end.
 
-1. **Repository & Architecture Exploration (`CodeZero: Chat` / `CodeZero: Graph`)**
-   - *Task:* Explored the `server/src` module layout and traced how routes connect to controllers, Zod validators, and Mongoose models.
-   - *How Code0 helped:* Summarized cross-file imports and verified request flow from `app.js` -> `routes/` -> `controllers/`.
-   - *Independent verification:* Checked route paths and middleware order directly in `server/src/app.js` and ran `npm test`.
-   - *Outcome:* Confirmed clean separation of concerns without circular imports.
+2. **Express Route Discovery (`CodeZero: Functions`)**
+   - *Task:* Audited all backend API endpoints and module groupings across `server/src/routes`.
+   - *How Code0 helped:* Detected `7 FEATURES · EXPRESS/FASTIFY` and enumerated all `13 routes` across the 4 route files (`healthRoutes`, `serviceRoutes`, `incidentRoutes`, `dashboardRoutes`).
+   - *Independent verification:* Counted endpoints across `server/src/routes/*.js` (`1 + 5 + 6 + 1 = 13`) and verified every endpoint in Jest/Supertest.
+   - *Outcome:* Verified complete route coverage with zero orphan route files.
 
-2. **Schema & Validation Cross-Check (`CodeZero: Functions`)**
-   - *Task:* Reviewed `createIncident` and `updateIncident` validation rules against Mongoose schema constraints.
-   - *How Code0 helped:* Traced `validateBody(createIncidentSchema)` through `incidentController.js` to `Incident.js`.
-   - *Independent verification:* Tested invalid ObjectIds, missing `service` references (`404`), and invalid payload fields (`400`) via Supertest in `server/tests/api.test.js`.
-   - *Outcome:* Caught and verified consistent error responses via `errorHandler.js`.
+3. **Client-Server Module Topology (`CodeZero: Graph`)**
+   - *Task:* Inspected module coupling across `client/` and `server/src/` before deploying to Render.
+   - *How Code0 helped:* Visualized `12 nodes` and `14 edges` cleanly separated into `client` (`components`, `client/src`, `api`) and `server` (`routes`, `controllers`, `validators`, `models`, `middleware`, `utils`, `config`, `data`).
+   - *Independent verification:* Confirmed unidirectional layering (`routes -> validators/controllers -> models/utils`) with no circular imports, and built `client/` cleanly via `vite build`.
+   - *Outcome:* Confirmed clean separation of concerns for single-service production bundling.
 
-3. **Frontend-Backend Contract Verification (`CodeZero: Chat`)**
-   - *Task:* Verified that `client/src/api/client.js` matches all Express endpoints and error response shapes (`{ success: false, error: { message, details } }`).
-   - *How Code0 helped:* Mapped backend error shapes to the client error parser.
-   - *Independent verification:* Ran `npm run build` in `client/` and exercised create/update/delete flows against the running backend.
-   - *Outcome:* Validation errors from Zod render cleanly inside modal banners.
+4. **Commit & Diff Auditing (`CodeZero: Git Tree`)**
+   - *Task:* Reviewed the initial implementation commit (`325a99f`) and README/deployment updates (`cbd5812`) before verifying Render deployment.
+   - *How Code0 helped:* Displayed branch graph (`main` / `origin/main`) and inspected all `43 files changed` (`+4879 -3`) with file-level additions (`client/src/App.jsx`, `render.yaml`, `server/src/`).
+   - *Independent verification:* Ran `git status` and confirmed `.env` and `node_modules/` remained excluded via `.gitignore`.
+   - *Outcome:* Clean repository history pushed to GitHub.
 
-4. **Test Coverage & Edge Case Review (`CodeZero: Chat` / `Bug Hunter`)**
-   - *Task:* Checked edge cases around deleting a `Service` that still has active `Incident` records.
-   - *How Code0 helped:* Suggested guarding against orphaned incident references.
-   - *Independent verification:* Added the `409 Conflict` guard + `?force=true` option in `deleteService` and verified both paths in `api.test.js` and `App.jsx`.
-   - *Outcome:* Prevented accidental orphan incidents while preserving explicit cascade deletion.
+5. **Session Recovery & Quota Awareness (`CodeZero: Chat` + `Session Usage`)**
+   - *Task:* Tested multi-turn follow-up context and monitored token/request budget (`42 of 50` free OpenRouter requests used; `301k` tokens tracked in `Session Usage`).
+   - *How Code0 helped:* Retained follow-up context cleanly in a fresh session (`4s · 18k tokens`) after an earlier long planning session hit an OpenRouter `400` malformed `tool_calls` JSON error.
+   - *Independent verification:* Opened a fresh session (`+`), re-ran the `POST /api/incidents` follow-up query, and verified accurate line-level citations.
+   - *Outcome:* Documented clean session-reset recovery and verified follow-up accuracy.
