@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: opspulse-mern
+    runtime: node
+    plan: free
+    buildCommand: npm install --prefix server && npm install --prefix client && npm run build --prefix client
+    startCommand: npm start --prefix server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_CLIENT
+        value: "true"
+      - key: AUTO_SEED_IF_EMPTY
+        value: "true"
+      - key: MONGO_URI
+        sync: false
+      - key: CLIENT_URL
+        value: "*"
