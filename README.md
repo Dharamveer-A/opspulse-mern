@@ -1,5 +1,9 @@
 # OpsPulse — Cloud Service Health & Incident Command Center
 
+**Live Demo:** https://opspulse-mern.onrender.com  
+**Health Check API:** https://opspulse-mern.onrender.com/api/health  
+*(Note: Hosted on Render Free tier—initial cold-start request after inactivity may take ~45–50 seconds.)*
+
 OpsPulse is a full-stack **MERN** (MongoDB, Express.js, React.js, Node.js) application built to help engineering and DevOps teams track microservice health, manage production incidents, record investigation timelines, and monitor fleet reliability metrics from a single dashboard.
 
 ---
